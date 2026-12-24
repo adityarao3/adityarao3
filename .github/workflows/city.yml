@@ -1,0 +1,42 @@
+name: Redraw the city
+on:
+  schedule:
+    - cron: "17 * * * *" # every hour, away from the busy start of the hour
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/build.mjs, .github/workflows/city.yml]
+permissions:
+  contents: write
+  actions: write
+concurrency: city
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/build.mjs dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The pictures live alone on the "output" branch as a single commit that is
+      # replaced each time, so main keeps a clean history.
+      - name: Publish if the drawing changed
+        run: |
+          if git fetch -q --depth 1 origin output; then
+            mkdir -p old && git archive FETCH_HEAD | tar -x -C old
+            if diff -rq dist old; then echo "No change"; exit 0; fi
+          fi
+          cd dist
+          git init -q -b output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Redraw the city"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" output
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # GitHub pauses schedules on repos that go quiet for 60 days.
+      - run: gh workflow enable city.yml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}

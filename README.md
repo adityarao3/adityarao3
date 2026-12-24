@@ -1,120 +1,55 @@
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adityarao3/adityarao3/output/city-dark.svg">
+  <img src="https://raw.githubusercontent.com/adityarao3/adityarao3/output/city-light.svg" width="100%" alt="Aditya Kumar Rao, above the city of Chandigarh drawn from my GitHub year. Each building is a week and each window is one contribution.">
+</picture>
 
-# Hey there! <img src="https://emojis.slackmojis.com/emojis/images/1577305505/7373/hand_wave.gif?1577305505" width="40" /> I'm Aditya Kumar Rao
+I'm a full-stack developer from Chandigarh who leans backend, and a computer science student at Chandigarh Engineering College.
 
-### 🚀 Full-Stack Developer · AI Enthusiast · Competitive Programmer
+**[Portfolio](https://adityarao-portfolio-omega.vercel.app)** · **[LinkedIn](https://www.linkedin.com/in/adityarao2003/)** · **[LeetCode](https://leetcode.com/u/rao_aditya/)** · **[adityarao9541@gmail.com](mailto:adityarao9541@gmail.com)**
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/adityarao2003/)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/adityarao3)
-[![LeetCode](https://img.shields.io/badge/LeetCode-FFA116?style=for-the-badge&logo=leetcode&logoColor=black)](https://leetcode.com/u/rao_aditya/)
-[![Codeforces](https://img.shields.io/badge/Codeforces-1F8ACB?style=for-the-badge&logo=codeforces&logoColor=white)](https://codeforces.com/profile/Aditya-Rao)
-[![Gmail](https://img.shields.io/badge/Gmail-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:adityarao9541@gmail.com)
+## In production
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=6C63FF&center=true&vCenter=true&random=false&width=520&lines=Building+Full-Stack+Web+Apps+%F0%9F%8C%90;AI-Powered+Solutions+%F0%9F%A4%96;500%2B+DSA+Problems+Solved+%F0%9F%92%AA;SIH+2024+Finalist+%F0%9F%8F%9B%EF%B8%8F" alt="Typing SVG" />
+<a href="https://cirkitus.com"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/cirkitus-still.jpg"><img src="./assets/cirkitus.webp" width="100%" alt="The CirkitUs store switching from English to Hindi"></picture></a>
 
-</div>
+**[CirkitUs](https://cirkitus.com)** is a wholesale electricals store for shops in the Chandigarh Tricity. It runs in Hindi and English, makes GST invoices, and has its own admin. Next.js 16 and PostgreSQL. The code is private.
 
----
+## Things I built
 
-## 🧑‍💻 About Me
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://drone-management-system-ten.vercel.app/missions"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/drone-still.jpg"><img src="./assets/drone.webp" width="100%" alt="Drawing a survey area over San Francisco and generating numbered waypoints"></picture></a>
+      <p><b>Drone Survey</b><br>Draw an area on the map, pick a flight pattern, and it lays out the waypoints. Then watch a simulated mission fly them.</p>
+      <p><sub>Next.js, Leaflet, Prisma, PostgreSQL</sub><br><a href="https://drone-management-system-ten.vercel.app/missions">Live</a> · <a href="https://github.com/adityarao3/DroneManagement-System">Code</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/adityarao3/virtual-cosmos"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/cosmos-still.jpg"><img src="./assets/cosmos.webp" width="100%" alt="Two players meet in Virtual Cosmos and a chat opens between them"></picture></a>
+      <p><b>Virtual Cosmos</b><br>A 2D multiplayer space. Walk up to someone and a chat opens; walk away and it closes.</p>
+      <p><sub>PixiJS, Socket.IO, React, MongoDB</sub><br><a href="https://github.com/adityarao3/virtual-cosmos">Code</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/adityarao3/Buildr"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/buildr-still.jpg"><img src="./assets/buildr.webp" width="100%" alt="Typing a prompt into Buildr"></picture></a>
+      <p><b>Buildr</b><br>Describe a site and a coding agent writes it inside a cloud sandbox, with a live preview.</p>
+      <p><sub>Next.js, tRPC, Inngest, E2B, Prisma</sub><br><a href="https://buildr-delta.vercel.app">Live</a> · <a href="https://github.com/adityarao3/Buildr">Code</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/adityarao3/CueHire"><img src="./assets/cuehire.jpg" width="100%" alt="The CueHire interview room, with the AI interviewer and the candidate side by side"></a>
+      <p><b>CueHire</b><br>An AI interviewer that talks to tutor candidates, then scores the call on five skills for the recruiter.</p>
+      <p><sub>Next.js, VAPI, GPT-4o, Firebase</sub><br><a href="https://cue-hire.vercel.app">Live</a> · <a href="https://github.com/adityarao3/CueHire">Code</a></p>
+    </td>
+  </tr>
+</table>
 
-```javascript
-const aditya = {
-    education: B.Tech CSE @ Chandigarh Engineering College,
-    currentFocus: "Full-Stack Development & AI Integration",
-    askMeAbout: ["C++", "React", "Next.js", "Node.js", "System Design"],
-    funFact: "I turn coffee ☕ into production-ready code 🚀"
-};
-```
+Smaller ones: [TaskMe](https://github.com/adityarao3/TaskMe), a team kanban board on Express and PostgreSQL, and a [hotel booking heatmap](https://github.com/adityarao3/booking-heatmap) you drag across to inspect.
 
-- 🎓 Pursuing **B.Tech in Computer Science** at Chandigarh Engineering College
-- 🏛️ **SIH 2024 Finalist**
-- 🧩 Solved **500+** problems on LeetCode & Codeforces
-- 📬 Reach me at **adityarao9541@gmail.com**
+## Problem solving
 
----
+- **525+** LeetCode problems solved, most of them medium or hard
+- **1,896th of 27,274** in LeetCode Weekly Contest 500
+- **Smart India Hackathon 2024** finalist
 
-## 🛠️ Tech Stack
+**Mostly writing:** TypeScript, Node.js, NestJS, Next.js, PostgreSQL, MongoDB, Redis, Docker, AWS. C++ for contests.
 
-<div align="center">
-
-### Languages
-![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-
-### Frontend
-![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-
-### Backend & Databases
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Express.js](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
-![GraphQL](https://img.shields.io/badge/GraphQL-E10098?style=for-the-badge&logo=graphql&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-
-### Tools & Platforms
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![GCP](https://img.shields.io/badge/Google_Cloud-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
-![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)
-
-</div>
-
----
-
-## 🚀 Featured Projects
-
-<div align="center">
-
-| Project | Description | Tech Stack | Links |
-|---------|-------------|------------|-------|
-| **Buildr.ai** | AI-powered website generator — create full sites from natural-language prompts | Next.js, TypeScript, Prisma, OpenAI, Clerk | [🔗 Live](https://buildr-delta.vercel.app/) · [📂 Code](https://github.com/adityarao3/FAQForge.git) |
-| **Meet.ai** | AI Meeting Assistant with agents that join video calls for live transcription & summarization | Next.js, tRPC, PostgreSQL, OpenAI, Stream SDK | [📂 Code](https://github.com/berserk3142-max/Meet.ai) |
-| **Drone Survey System** | Full-stack drone fleet management with real-time telemetry & Google Maps integration | Next.js, Prisma, PostgreSQL, Google Maps API | [🔗 Live](https://drone-management-system-ten.vercel.app/) · [📂 Code](https://github.com/adityarao3/DroneManagement-System) |
-
-
-
----
-
-## 🏆 Achievements
-
-<div align="center">
-
-🧩 **500+** DSA problems solved on LeetCode & Codeforces &nbsp;|&nbsp;
-🏅 **Rank 3003 / 34,424** — LeetCode Biweekly Contest 494 &nbsp;|&nbsp;
-🏛️ **SIH 2024 Finalist**
-
-</div>
-
----
-
-## 📊 GitHub Stats
-
-<div align="center">
-
-<img src="https://github-readme-stats.vercel.app/api?username=adityarao3&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=6C63FF&icon_color=6C63FF&text_color=C9D1D9" height="170" />
-<img src="https://github-readme-streak-stats.herokuapp.com?user=adityarao3&theme=tokyonight&hide_border=true&background=0D1117&ring=6C63FF&fire=6C63FF&currStreakLabel=6C63FF" height="170" />
-
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=adityarao3&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=6C63FF&text_color=C9D1D9" height="170" />
-
-</div>
-
----
-
-<div align="center">
-
-<img src="https://komarev.com/ghpvc/?username=adityarao3&label=Profile%20Views&color=6C63FF&style=for-the-badge" alt="Profile Views" />
-
-### ⭐ If you like my work, consider giving a star to my repos!
-
-*"Code is like humor. When you have to explain it, it's bad."* — Cory House
-
-</div>
+<sub>The city is Chandigarh, and it's real data: one building per week, one window per contribution, checked every hour. This week's building still has its crane. <a href="./scripts/build.mjs">How it's drawn.</a></sub>
