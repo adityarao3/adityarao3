@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adityarao3/adityarao3/output/city-dark.svg">
-  <img src="https://raw.githubusercontent.com/adityarao3/adityarao3/output/city-light.svg" width="100%" alt="Aditya Kumar Rao, above the city of Chandigarh drawn from my GitHub year. Each building is a week and each window is one contribution.">
+  <img src="https://raw.githubusercontent.com/adityarao3/adityarao3/output/city-light.svg" width="100%" alt="Aditya Kumar Rao, above a city skyline drawn from my GitHub year. Each building is a week and each window is one contribution.">
 </picture>
 
 I'm a full-stack developer from Chandigarh who leans backend, and a computer science student at Chandigarh Engineering College.
@@ -52,4 +52,4 @@ Smaller ones: [TaskMe](https://github.com/adityarao3/TaskMe), a team kanban boar
 
 **Mostly writing:** TypeScript, Node.js, NestJS, Next.js, PostgreSQL, MongoDB, Redis, Docker, AWS. C++ for contests.
 
-<sub>The city is Chandigarh, and it's real data: one building per week, one window per contribution, checked every hour. This week's building still has its crane. <a href="./scripts/build.mjs">How it's drawn.</a></sub>
+<sub>The skyline is real data: one building per week, one window per contribution, checked every hour. This week's building still has its crane. <a href="./scripts/build.mjs">How it's drawn.</a></sub>

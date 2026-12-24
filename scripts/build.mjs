@@ -1,6 +1,6 @@
 // Draws my GitHub year as Chandigarh: one building per week, one lit window per
-// contribution. The Open Hand stands wherever the longest quiet stretch is, and
-// this week's building still has its crane.
+// contribution. The searchlight stands in the longest quiet stretch, and this
+// week's building still has its crane.
 //
 //   GITHUB_TOKEN=... node scripts/build.mjs [outDir] [saved.json]
 //
@@ -12,7 +12,7 @@ const NAME = "Aditya Kumar Rao";
 const [outDir = "dist", saved] = process.argv.slice(2);
 
 const W = 1200, H = 560, GROUND = 452, WATER = 482;
-const COLS = 3, PITCH = 9, MAX_H = 262;
+const COLS = 3, PITCH = 9, MAX_H = 268;
 
 const f = (n) => +n.toFixed(1);
 const box = (x, y, w, h) => `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}z`;
@@ -48,13 +48,12 @@ function scene(json) {
     const t = { date: days[0].date, total, x: i * step, y: GROUND - h, h };
     const rnd = random(seedOf(t.date));
 
-    walls += box(t.x + 1, t.y, step - 2, h);
-    shade += box(t.x + step - 6, t.y, 5, h);
+    if (rows) walls += box(t.x + 1, t.y, step - 2, h);
+    if (rows) shade += box(t.x + step - 6, t.y, 5, h);
     if (rows > 2 && i < cal.weeks.length - 1) {
-      const kind = Math.floor(rnd() * 4), cx = t.x + step / 2;
-      if (kind === 0) roofs += box(cx - 6, t.y - 9, 10, 6) + box(cx - 5, t.y - 4, 2, 4) + box(cx + 1, t.y - 4, 2, 4); // water tank
-      if (kind === 1) roofs += box(t.x + 4, t.y - 6, step - 12, 6); // stair room
-      if (kind === 2) roofs += `M${f(t.x - 1)} ${f(t.y)}l3 -7h${f(step - 4)}l3 7z`; // upturned Corbusier roof
+      // Setback top floors, on some buildings.
+      const kind = Math.floor(rnd() * 3), inset = 4 + kind * 2;
+      if (kind) roofs += box(t.x + inset, t.y - 5, step - 2 * inset, 5);
     }
     const gap = (step - 6) / COLS;
     for (let n = 0; n < total; n++)
@@ -63,13 +62,13 @@ function scene(json) {
     return t;
   });
 
-  // Longest run of quiet weeks: that is where the Open Hand gets its open ground.
+  // Longest run of quiet weeks: the searchlight stands in that clearing.
   let quiet = { len: 0, end: 0 }, run = 0;
   towers.forEach((t, i) => {
     run = t.h < 48 ? run + 1 : 0;
     if (run > quiet.len) quiet = { len: run, end: i };
   });
-  const handX = (quiet.end - quiet.len / 2 + 1) * step;
+  const clearing = (quiet.end - quiet.len / 2 + 1) * step;
 
   const months = [];
   for (const t of towers) {
@@ -78,80 +77,93 @@ function scene(json) {
     if (name !== last?.name && t.x < W - 40 && t.x - (last?.x ?? -99) > 44) months.push({ name, x: t.x });
   }
   const best = towers.reduce((a, b) => (b.total > a.total ? b : a));
-  return { total: cal.totalContributions, week: towers.at(-1), best, towers, step, walls, shade, roofs, lit, handX, months };
+  return { total: cal.totalContributions, week: towers.at(-1), best, towers, step, walls, shade, roofs, lit, clearing, months };
 }
 
-function ridge(seed, base, height) {
+// Midpoint displacement: a jagged, natural ridgeline instead of smooth bumps.
+function ridge(seed, base, height, rough) {
   const rnd = random(seed);
-  let d = `M0 ${GROUND}V${f(base - rnd() * height)}`;
-  for (let x = 0; x < W; x += 100) {
-    const y = base - rnd() * height;
-    d += `S${x + 55} ${f(y - 6)} ${x + 100} ${f(y)}`;
-  }
-  return d + `V${GROUND}z`;
+  let pts = [0.5, 0.95, 0.35, 0.8, 0.5, 1, 0.45].map((v) => v * (0.75 + rnd() * 0.25));
+  for (let k = 0, amp = rough; k < 5; k++, amp *= 0.52)
+    pts = pts.flatMap((v, i) => (i ? [(pts[i - 1] + v) / 2 + (rnd() - 0.5) * amp, v] : [v]));
+  return `M0 ${H}` + pts.map((v, i) => `L${f((i / (pts.length - 1)) * W)} ${f(base - v * height)}`).join("") + `V${H}z`;
+}
+
+// Low tree canopy along the bank, so quiet weeks read as parkland.
+function trees(seed) {
+  const rnd = random(seed);
+  let d = `M0 ${GROUND}`;
+  for (let x = 0; x <= W; x += 5) d += `L${x} ${f(GROUND - 9 - 6 * Math.abs(Math.sin(x / 31) * Math.sin(x / 83)) - rnd() * 4.5)}`;
+  return d + `L${W} ${GROUND}z`;
 }
 
 const themes = {
-  dark: { sky: ["#060f1c", "#17395a", "#2f5c7f"], hills: ["#1c4163", "#163653", "#102a42"], wall: "#0a1826", shade: "#050d16",
-    lit: "#ffe9b8", ink: "#f4f9fd", sub: "#b3cde2", bank: "#050d16", label: "#93b4cd", water: "#0b2137", ripple: "#5f8fb5", hand: "#c9dbe8", mirror: 0.42 },
-  light: { sky: ["#7fbde8", "#cfe6f3", "#ffe6cc"], hills: ["#a9c8dc", "#8bb3c9", "#719fb4"], wall: "#c9c2b6", shade: "#a59d90",
-    lit: "#24465c", ink: "#0b2436", sub: "#1f4258", bank: "#8a8377", label: "#ffffff", water: "#6fa9c8", ripple: "#e4f3fa", hand: "#31566c", mirror: 0.38 },
+  dark: {
+    sky: ["#050b16", "#0d2036", "#28506f"], hills: ["#1b3c58", "#132d45", "#0c2033"], haze: "#4f7f9f", hazeAt: 0.34,
+    wall: ["#101f2e", "#060d16"], edge: "#2b4862", trees: "#070f18", glow: ["#ffd68a", "#ffe8bd", "#f7bd62", "#fff4dc"], dim: [1, 0.92, 0.72, 0.5],
+    ink: "#f5f9fc", sub: "#a9c1d4", line: "#33526b", bank: "#04090f", label: "#7f9db4", water: ["#12293d", "#050c15"], sheen: "#9cc4de", mirror: 0.5, crane: "#8fa9bc",
+  },
+  light: {
+    sky: ["#a9cbe2", "#d6e6ee", "#f8e7d3"], hills: ["#b3c9d6", "#94b1c1", "#7899aa"], haze: "#fff3e4", hazeAt: 0.6,
+    wall: ["#f4f0e9", "#cfc8bc"], edge: "#ffffff", trees: "#5c7a72", glow: ["#3b5a6e", "#4f6f83", "#2c485a", "#6d8a9b"], dim: [1, 0.9, 0.95, 0.85],
+    ink: "#10283a", sub: "#3a5669", line: "#8ba6b6", bank: "#4d6470", label: "#e8f0f4", water: ["#a9c6d3", "#7fa5b7"], sheen: "#ffffff", mirror: 0.45, crane: "#6b7f8b",
+  },
 };
-const code = `fill="none" stroke-linecap="round" stroke-linejoin="round"`;
-const glyph = "M-30 -20l-24 20l24 20M30 -20l24 20l-24 20M10 -30l-20 60";
 
-// At night a searchlight, by day a kite. Both fly from the Open Hand's ground.
-function night(s) {
-  const bx = s.handX + 62, by = GROUND - 6, x = 850, y = 116, rnd = random(11);
-  const stars = Array.from({ length: 100 }, () => [rnd() * W, rnd() * 270, 0.5 + rnd()])
-    .filter(([sx, sy]) => sx > 690 || sy < 34 || sy > 172)
-    .map(([sx, sy, r]) => `<circle cx="${f(sx)}" cy="${f(sy)}" r="${f(r)}"/>`).join("");
+const stops = (list, at) => list.map((c, i) => `<stop offset="${at[i]}" stop-color="${c}"/>`).join("");
+
+// Night only: a soft searchlight carrying the code mark.
+function searchlight(s) {
+  const bx = f(s.clearing), by = GROUND - 8, x = 842, y = 118;
   return {
-    back: `<g fill="#fff" opacity=".75">${stars}</g>`,
-    front: `<g class="sway" style="transform-origin:${f(bx)}px ${by}px"><path d="M${f(bx - 6)} ${by}L${x - 100} ${y + 14}L${x + 98} ${y + 22}L${f(bx + 6)} ${by}z" fill="url(#beam)"/><ellipse cx="${x}" cy="${y}" rx="106" ry="62" fill="#f3faff"/><path transform="translate(${x} ${y})" d="${glyph}" stroke="#0b2036" stroke-width="11" ${code}/></g>`,
-    defs: `<linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="${f(bx)}" y1="${by}" x2="${x}" y2="${y}"><stop stop-color="#f3faff" stop-opacity=".6"/><stop offset="1" stop-color="#f3faff" stop-opacity=".1"/></linearGradient>`,
-  };
-}
-function day(s) {
-  const bx = s.handX + 62, by = GROUND - 6, x = 850, y = 122;
-  const bird = (cx, cy, k) => `<path d="M${cx} ${cy}q${7 * k} ${-7 * k} ${13 * k} 0q${6 * k} ${-7 * k} ${13 * k} 0" fill="none" stroke="#24465c" stroke-width="2.5" stroke-linecap="round"/>`;
-  return {
-    back: `<circle cx="1010" cy="250" r="62" fill="#fff6df"/>`,
-    front: `<g class="sway" style="transform-origin:${f(bx)}px ${by}px"><path d="M${f(bx)} ${by}Q${f(bx + 20)} 270 ${x} ${y + 20}" fill="none" stroke="#24465c" stroke-width="1.6"/><g transform="translate(${x} ${y}) rotate(9)"><path d="M0 74l-13 24h26z" fill="#1d6fb8"/><path d="M0 -84L84 0L0 78L-84 0z" fill="#d9402b"/><path d="M0 -84L84 0L0 78z" fill="#f2b632"/><path d="M-84 0Q0 -58 84 0M0 -84V78" fill="none" stroke="#7a2317" stroke-width="2.5"/><path transform="translate(0 -1) scale(.72)" d="${glyph}" stroke="#fff" stroke-width="13" ${code}/></g></g><g class="birds">${bird(560, 214, 1)}${bird(600, 196, 0.8)}${bird(528, 194, 0.7)}</g>`,
-    defs: "",
+    defs: `<linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="${x}" y2="${y}"><stop stop-color="#e4f2ff" stop-opacity=".5"/><stop offset=".55" stop-color="#e4f2ff" stop-opacity=".16"/><stop offset="1" stop-color="#e4f2ff" stop-opacity=".07"/></linearGradient>
+<radialGradient id="spot"><stop stop-color="#f7fbff"/><stop offset=".5" stop-color="#ebf5fd" stop-opacity=".96"/><stop offset=".68" stop-color="#d0e5f5" stop-opacity=".72"/><stop offset=".84" stop-color="#a9cce6" stop-opacity=".26"/><stop offset="1" stop-color="#8fbbdc" stop-opacity="0"/></radialGradient>`,
+    art: `<g class="sway" style="transform-origin:${bx}px ${by}px"><path d="M${bx - 3} ${by}L${x - 92} ${y + 16}L${x + 88} ${y + 26}L${bx + 3} ${by}z" fill="url(#beam)"/><path d="M${bx - 1.5} ${by}L${x - 48} ${y + 30}L${x + 44} ${y + 34}L${bx + 1.5} ${by}z" fill="url(#beam)"/><ellipse cx="${x}" cy="${y}" rx="128" ry="74" fill="url(#spot)"/><path transform="translate(${x} ${y})" d="M-24 -17l-21 17l21 17M24 -17l21 17l-21 17M8 -25l-16 50" fill="none" stroke="#10283d" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"/></g>`,
   };
 }
 
 function paint(s, mode) {
-  const c = themes[mode], sky = mode === "dark" ? night(s) : day(s);
-  const mast = s.best.x + s.step / 2, crane = s.week.x + s.step / 2 - 4, top = s.week.y;
-  const weekText = s.week.total ? `, ${s.week.total} of them this week` : "";
-  const bestDay = new Date(s.best.date + "T00:00:00Z").toLocaleString("en", { month: "short", day: "numeric", timeZone: "UTC" });
-  const ripples = [500, 514, 530, 546].map((y, i) => `<path class="r${i % 2}" d="M${60 + i * 90} ${y}h${70 + i * 14}M${430 + i * 60} ${y + 4}h${44 + i * 10}M${760 - i * 40} ${y - 2}h${90 - i * 9}M${1010 + i * 30} ${y + 3}h60"/>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${NAME}. ${s.total} contributions this year${weekText}, drawn as the city of Chandigarh.">
-<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${c.sky[0]}"/><stop offset=".6" stop-color="${c.sky[1]}"/><stop offset=".85" stop-color="${c.sky[2]}"/></linearGradient>${sky.defs}
-<clipPath id="card"><rect width="${W}" height="${H}" rx="14"/></clipPath><clipPath id="lake"><rect y="${WATER}" width="${W}" height="${H - WATER}"/></clipPath></defs>
+  const c = themes[mode], dark = mode === "dark", rnd = random(11);
+  const beam = dark ? searchlight(s) : { defs: "", art: "" };
+  const stars = dark ? Array.from({ length: 150 }, () => [rnd() * W, rnd() ** 1.4 * 290, 0.35 + rnd() ** 3 * 1.1, 0.25 + rnd() * 0.6])
+    .filter(([x, y]) => (x > 690 || y < 34 || y > 172) && Math.hypot(x - 842, (y - 118) * 1.6) > 140)
+    .map(([x, y, r, o]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r.toFixed(2)}" opacity="${o.toFixed(2)}"/>`).join("") : "";
+  const mast = s.best.x + s.step / 2, cx = s.week.x + s.step / 2 - 5, top = s.week.y;
+  const weekText = s.week.total ? `, ${s.week.total} this week` : "";
+  const edges = s.towers.filter((t) => t.h > 20).map((t) => box(t.x + 1, t.y, 1, t.h) + box(t.x + 1, t.y, s.step - 2, 1)).join("");
+  const sheen = Array.from({ length: 46 }, () => {
+    const y = WATER + 5 + rnd() ** 0.8 * (H - WATER - 8), w = 14 + rnd() * 70 * ((y - WATER) / 60 + 0.3);
+    return box(rnd() * W, y, w, 0.8);
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${NAME}. ${s.total} contributions this year${weekText}, drawn as a city skyline below the Shivalik hills.">
+<defs><linearGradient id="sky" x2="0" y2="1">${stops(c.sky, [0, 0.45, 0.82])}</linearGradient>
+<linearGradient id="wall" gradientUnits="userSpaceOnUse" x1="0" y1="${GROUND - MAX_H}" x2="0" y2="${GROUND}">${stops(c.wall, [0, 1])}</linearGradient>
+<linearGradient id="water" x2="0" y2="1">${stops(c.water, [0, 1])}</linearGradient>
+<linearGradient id="haze" x2="0" y2="1"><stop stop-color="${c.haze}" stop-opacity="0"/><stop offset="1" stop-color="${c.haze}" stop-opacity="${c.hazeAt}"/></linearGradient>
+<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="${WATER}" x2="0" y2="${H}"><stop stop-color="#fff" stop-opacity="${c.mirror}"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+<mask id="lake" maskUnits="userSpaceOnUse" x="0" y="${WATER}" width="${W}" height="${H - WATER}"><rect y="${WATER}" width="${W}" height="${H - WATER}" fill="url(#fade)"/></mask>
+<clipPath id="card"><rect width="${W}" height="${H}" rx="12"/></clipPath>${beam.defs}</defs>
 <style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-.sway{animation:sway 10s ease-in-out infinite alternate}.w1{animation:blink 9s 2s infinite}.w2{animation:blink 13s 6s infinite}.mast{animation:mast 2s steps(1) infinite}
-.vane{animation:vane 9s ease-in-out infinite alternate}.boat{animation:boat 60s linear infinite alternate}.r0{animation:rip 5s ease-in-out infinite alternate}.r1{animation:rip 7s ease-in-out infinite alternate-reverse}.birds{animation:birds 40s linear infinite alternate}
-@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}@keyframes blink{0%,84%,100%{opacity:1}92%{opacity:.3}}@keyframes mast{50%{opacity:.15}}@keyframes vane{from{transform:scaleX(1)}to{transform:scaleX(.45)}}
-@keyframes boat{to{transform:translateX(620px)}}@keyframes rip{to{transform:translateX(26px)}}@keyframes birds{to{transform:translate(130px,-30px)}}
+.sway{animation:sway 16s ease-in-out infinite alternate}.w1{animation:blink 11s 2s infinite}.w3{animation:blink 17s 7s infinite}.mast{animation:mast 3s ease-in-out infinite}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(2deg)}}@keyframes blink{0%,86%,100%{opacity:var(--o)}93%{opacity:.3}}@keyframes mast{0%,100%{opacity:1}50%{opacity:.2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
-<g clip-path="url(#card)"><rect width="${W}" height="${H}" fill="url(#sky)"/>${sky.back}
-<path d="${ridge(5, 345, 95)}" fill="${c.hills[0]}"/><path d="${ridge(23, 385, 70)}" fill="${c.hills[1]}"/><path d="${ridge(41, 425, 45)}" fill="${c.hills[2]}"/>
-${sky.front}
-<g id="city"><g fill="${c.hand}"><path d="${box(s.handX - 20, GROUND - 14, 40, 14)}${box(s.handX - 3, GROUND - 58, 6, 46)}"/><g transform="translate(${f(s.handX)} ${GROUND - 54}) scale(1.05)"><path class="vane" d="M-7 0C-12 -12 -30 -18 -41 -33C-46 -42 -37 -47 -29 -40L-17 -30L-19 -60q4 -9 10 0L-6 -37L-3 -69q5 -9 11 0L9 -37L16 -63q6 -8 11 1L22 -31L34 -49q8 -5 10 4C40 -23 25 -10 8 0z"/></g></g>
-<path d="${s.walls}${s.roofs}" fill="${c.wall}"/><path d="${s.shade}" fill="${c.shade}"/><g fill="${c.lit}">${s.lit.map((d, i) => `<path class="w${i}" d="${d}"/>`).join("")}</g>
-<path d="M${f(mast)} ${f(s.best.y)}v-24" stroke="${c.wall}" stroke-width="3"/>
-<path d="M${f(crane)} ${f(top)}v-52M${f(crane - 58)} ${f(top - 40)}H${f(crane + 16)}M${f(crane)} ${f(top - 52)}L${f(crane - 54)} ${f(top - 41)}M${f(crane)} ${f(top - 52)}l15 12M${f(crane - 46)} ${f(top - 40)}v20" fill="none" stroke="#e8a21c" stroke-width="3"/></g>
-<circle class="mast" cx="${f(mast)}" cy="${f(s.best.y - 26)}" r="4.5" fill="#ff4d3d"/>
-<rect y="${GROUND}" width="${W}" height="${WATER - GROUND}" fill="${c.bank}"/><rect y="${WATER}" width="${W}" height="${H - WATER}" fill="${c.water}"/>
-<g clip-path="url(#lake)"><use href="#city" opacity="${c.mirror}" transform="translate(0 ${WATER + GROUND * 0.5}) scale(1 -.5)"/><g stroke="${c.ripple}" stroke-width="2" stroke-linecap="round" opacity=".55">${ripples}</g>
-<g class="boat"><path d="M250 520h52l-9 13h-35z" fill="#d9402b"/><path d="M262 519v-17h28v17M258 502h36" fill="none" stroke="${mode === "dark" ? "#f4f9fd" : "#fff"}" stroke-width="3"/></g></g>
-<g fill="${c.label}" font-size="17">${s.months.map((m) => `<text x="${f(m.x + 2)}" y="${GROUND + 21}">${m.name}</text>`).join("")}</g>
-<text x="${f(mast - 14)}" y="${f(s.best.y - 20)}" font-size="18" fill="${c.sub}" text-anchor="end">Best week: ${s.best.total}</text>
-<text x="46" y="104" font-size="70" font-weight="800" letter-spacing="-2" fill="${c.ink}">${NAME}</text>
-<text x="50" y="149" font-size="26" fill="${c.sub}">${s.total} contributions this year${weekText}</text></g></svg>
+<g clip-path="url(#card)"><rect width="${W}" height="${H}" fill="url(#sky)"/>${dark ? `<g fill="#e6f1fa">${stars}</g>` : ""}
+<path d="${ridge(5, 392, 128, 0.5)}" fill="${c.hills[0]}"/><rect y="300" width="${W}" height="110" fill="url(#haze)" opacity=".5"/>
+<path d="${ridge(29, 420, 92, 0.42)}" fill="${c.hills[1]}"/><rect y="340" width="${W}" height="100" fill="url(#haze)" opacity=".6"/>
+<path d="${ridge(47, 444, 58, 0.4)}" fill="${c.hills[2]}"/><rect y="372" width="${W}" height="${GROUND - 372}" fill="url(#haze)"/>
+${beam.art}
+<g id="city"><path d="${trees(17)}" fill="${c.trees}"/><path d="${s.walls}${s.roofs}" fill="url(#wall)"/><path d="${s.shade}" fill="#000" opacity="${dark ? 0.3 : 0.1}"/><path d="${edges}" fill="${c.edge}" opacity=".7"/>
+${s.lit.map((d, i) => `<path class="w${i}" style="--o:${c.dim[i]}" opacity="${c.dim[i]}" d="${d}" fill="${c.glow[i]}"/>`).join("")}
+<path d="M${f(mast)} ${f(s.best.y)}v-26" stroke="${c.crane}" stroke-width="1.5"/>
+<path d="M${f(cx)} ${f(top)}v-46M${f(cx + 3)} ${f(top)}v-46M${f(cx - 58)} ${f(top - 38)}H${f(cx + 17)}M${f(cx + 1.5)} ${f(top - 50)}L${f(cx - 52)} ${f(top - 38)}M${f(cx + 1.5)} ${f(top - 50)}l14 12M${f(cx - 40)} ${f(top - 38)}v24" fill="none" stroke="${c.crane}" stroke-width="1.3"/></g>
+<circle class="mast" cx="${f(mast)}" cy="${f(s.best.y - 27)}" r="2.8" fill="#ff5a48"/>
+<rect y="${WATER}" width="${W}" height="${H - WATER}" fill="url(#water)"/>
+<g mask="url(#lake)"><use href="#city" transform="translate(0 ${WATER + GROUND * 0.42}) scale(1 -.42)"/></g><path d="${sheen}" fill="${c.sheen}" opacity=".16"/>
+<rect y="${GROUND}" width="${W}" height="${WATER - GROUND}" fill="${c.bank}"/>
+<g fill="${c.label}" font-size="15">${s.months.map((m) => `<text x="${f(m.x + 2)}" y="${GROUND + 20}">${m.name}</text>`).join("")}</g>
+<text x="${f(mast - 12)}" y="${f(s.best.y - 18)}" font-size="16" fill="${c.sub}" text-anchor="end">Best week: ${s.best.total}</text>
+<text x="48" y="104" font-size="66" font-weight="700" letter-spacing="-2" fill="${c.ink}">${NAME}</text>
+<text x="51" y="146" font-size="25" fill="${c.sub}">${s.total} contributions this year${weekText}</text></g></svg>
 `;
 }
 
